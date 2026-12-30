@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_dark">#0B1220</color>
+    <color name="panel">#162238</color>
+    <color name="panel_light">#22334F</color>
+    <color name="gold">#F5B942</color>
+    <color name="gold_dark">#C98A1C</color>
+    <color name="accent">#28C7FA</color>
+    <color name="danger">#EF4B4B</color>
+    <color name="success">#39D98A</color>
+    <color name="text_main">#F3F6FC</color>
+    <color name="text_dim">#A9B8D0</color>
+</resources>

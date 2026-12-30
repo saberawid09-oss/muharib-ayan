@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <com.ayan.muharib.ui.GameView
+        android:id="@+id/gameView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <com.ayan.muharib.ui.MinimapView
+        android:id="@+id/minimap"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_gravity="top|right"
+        android:layout_margin="8dp" />
+
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="8dp"
+        android:background="#AA0B1220"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:padding="6dp"
+        android:layoutDirection="rtl">
+
+        <TextView android:id="@+id/txtAlive" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/gold" android:textSize="14sp" android:textStyle="bold" android:paddingHorizontal="8dp" />
+        <TextView android:id="@+id/txtKills" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/success" android:textSize="14sp" android:textStyle="bold" android:paddingHorizontal="8dp" />
+        <TextView android:id="@+id/txtZone" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/accent" android:textSize="14sp" android:textStyle="bold" android:paddingHorizontal="8dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/txtFeed"
+        android:layout_width="260dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|right"
+        android:layout_marginTop="132dp"
+        android:layout_marginRight="8dp"
+        android:gravity="end"
+        android:textColor="@color/text_main"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/crosshair"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:text="✛"
+        android:textColor="#CCFFFFFF"
+        android:textSize="26sp" />
+
+    <TextView
+        android:id="@+id/txtHudMessage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal|top"
+        android:layout_marginTop="62dp"
+        android:background="#AA162238"
+        android:padding="6dp"
+        android:textColor="@color/gold"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/statusBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="8dp"
+        android:background="#AA0B1220"
+        android:orientation="vertical"
+        android:padding="8dp"
+        android:layoutDirection="rtl">
+
+        <TextView android:id="@+id/txtHealth" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/success" android:textSize="15sp" android:textStyle="bold" />
+        <TextView android:id="@+id/txtAmmo" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/gold" android:textSize="15sp" android:textStyle="bold" />
+        <TextView android:id="@+id/txtWeapon" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/text_main" android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/buttons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|right"
+        android:layout_margin="8dp"
+        android:orientation="horizontal"
+        android:gravity="bottom"
+        android:layoutDirection="rtl">
+
+        <Button android:id="@+id/btnListen" android:layout_width="52dp" android:layout_height="52dp"
+            android:backgroundTint="@color/panel_light" android:textColor="@color/accent" android:text="🔊"
+            android:contentDescription="استمع لحالة اللعبة" />
+        <Button android:id="@+id/btnHeal" android:layout_width="52dp" android:layout_height="52dp"
+            android:backgroundTint="@color/panel_light" android:textColor="@color/success" android:text="✚"
+            android:contentDescription="استخدام حقيبة إسعاف" />
+        <Button android:id="@+id/btnGrenade" android:layout_width="52dp" android:layout_height="52dp"
+            android:backgroundTint="@color/panel_light" android:textColor="@color/gold" android:text="💣"
+            android:contentDescription="رمي قنبلة" />
+        <Button android:id="@+id/btnSwitch" android:layout_width="52dp" android:layout_height="52dp"
+            android:backgroundTint="@color/panel_light" android:textColor="@color/text_main" android:text="⇄"
+            android:contentDescription="تبديل السلاح" />
+        <Button android:id="@+id/btnReload" android:layout_width="52dp" android:layout_height="52dp"
+            android:backgroundTint="@color/panel_light" android:textColor="@color/text_main" android:text="↻"
+            android:contentDescription="إعادة تعبئة" />
+        <Button android:id="@+id/btnJump" android:layout_width="52dp" android:layout_height="52dp"
+            android:backgroundTint="@color/panel_light" android:textColor="@color/text_main" android:text="↑"
+            android:contentDescription="قفز" />
+        <Button android:id="@+id/btnFire" android:layout_width="76dp" android:layout_height="76dp"
+            android:backgroundTint="@color/danger" android:textColor="#FFFFFF" android:textStyle="bold"
+            android:text="نار" android:contentDescription="إطلاق النار" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/txtNet"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|left"
+        android:layout_marginTop="8dp"
+        android:layout_marginLeft="8dp"
+        android:background="#AA0B1220"
+        android:padding="4dp"
+        android:textColor="@color/accent"
+        android:textSize="11sp"
+        android:visibility="gone" />
+</FrameLayout>

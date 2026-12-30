@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_dark"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:padding="20dp"
+        android:layoutDirection="rtl">
+
+        <ImageView
+            android:id="@+id/logo"
+            android:layout_width="108dp"
+            android:layout_height="108dp"
+            android:layout_marginTop="18dp"
+            android:src="@drawable/ic_launcher"
+            android:contentDescription="شعار لعبة المحارب ايان" />
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/app_name"
+            android:textColor="@color/gold"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            android:contentDescription="المحارب ايان" />
+
+        <TextView
+            android:id="@+id/subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:text="معركة البقاء · دمار شامل · لعب جماعي"
+            android:textColor="@color/accent"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/introText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:background="@color/panel"
+            android:padding="12dp"
+            android:text="@string/intro"
+            android:textColor="@color/text_main"
+            android:textSize="14sp"
+            android:contentDescription="استعد للمغامرة والتحدي، تم تطوير اللعبة بواصطة المبرمج صابر الزبيري" />
+
+        <Button
+            android:id="@+id/btnSolo"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="@color/gold"
+            android:textColor="@color/bg_dark"
+            android:textStyle="bold"
+            android:text="@string/play_solo"
+            android:contentDescription="لعب فردي ضد الروبوتات" />
+
+        <Button
+            android:id="@+id/btnHost"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/panel_light"
+            android:textColor="@color/text_main"
+            android:text="@string/host_room"
+            android:contentDescription="إنشاء غرفة عبر نقطة الاتصال" />
+
+        <Button
+            android:id="@+id/btnJoin"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/panel_light"
+            android:textColor="@color/text_main"
+            android:text="@string/join_room"
+            android:contentDescription="الانضمام إلى غرفة" />
+
+        <Button
+            android:id="@+id/btnOnline"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/panel_light"
+            android:textColor="@color/text_main"
+            android:text="@string/online_room"
+            android:contentDescription="إنشاء أو الانضمام لغرفة عبر الإنترنت" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal"
+            android:layoutDirection="rtl">
+
+            <Button
+                android:id="@+id/btnDev"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="48dp"
+                android:backgroundTint="@color/panel"
+                android:textColor="@color/accent"
+                android:text="@string/developer_info"
+                android:contentDescription="معلومات المطور" />
+
+            <Button
+                android:id="@+id/btnSettings"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:layout_height="48dp"
+                android:backgroundTint="@color/panel"
+                android:textColor="@color/text_main"
+                android:text="@string/settings"
+                android:contentDescription="الإعدادات" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/footer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="14dp"
+            android:gravity="center"
+            android:text="تطوير: المبرمج صابر الزبيري (المبرمج الكفيف)"
+            android:textColor="@color/text_dim"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
