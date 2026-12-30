@@ -1,4 +1,4 @@
-package com.ayan.muharib.ui;
+package com.ayan.muharib;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -13,8 +13,12 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.ayan.muharib.R;
+
 import com.ayan.muharib.game.Config;
 import com.ayan.muharib.net.NetworkManager;
+import com.ayan.muharib.ui.DeveloperInfoActivity;
+import com.ayan.muharib.ui.GameActivity;
+import com.ayan.muharib.ui.Speech;
 
 public class MainActivity extends Activity {
     private Speech speech;
@@ -48,7 +52,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnOnline).setOnClickListener(v -> showOnlineDialog());
         findViewById(R.id.btnDev).setOnClickListener(v -> {
             speech.say("معلومات المطور، المبرمج صابر الزبيري");
-            startActivity(new Intent(this, com.ayan.muharib.ui.DeveloperInfoActivity.class));
+            startActivity(new Intent(this, DeveloperInfoActivity.class));
         });
         findViewById(R.id.btnSettings).setOnClickListener(v -> showSettings());
     }

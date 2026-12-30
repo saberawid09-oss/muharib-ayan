@@ -9,6 +9,8 @@ import com.ayan.muharib.game.Player;
 import com.ayan.muharib.game.Weapons;
 import com.ayan.muharib.game.World;
 
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.util.Random;
 
@@ -108,8 +110,10 @@ public class GLRenderer implements GLSurfaceView.Renderer {
         skyVbo = vbos[0];
         worldVbo = vbos[1];
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, skyVbo);
-        GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, 8 * 4,
-                FloatBuffer.wrap(new float[]{-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f}), GLES20.GL_STATIC_DRAW);
+        float[] sky = new float[]{-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f};
+        FloatBuffer sb = ByteBuffer.allocateDirect(sky.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        sb.put(sky).flip();
+        GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, sky.length * 4, sb, GLES20.GL_STATIC_DRAW);
     }
 
     @Override
@@ -150,7 +154,9 @@ public class GLRenderer implements GLSurfaceView.Renderer {
 
         opaque.reset();
         transparent.reset();
-        buildScene(camY, yaw, pitch);
+        synchronized (world) {
+            buildScene(camY, yaw, pitch);
+        }
 
         GLES20.glUseProgram(worldProgram);
         GLES20.glUniformMatrix4fv(wVP, 0, false, vp, 0);
@@ -165,7 +171,9 @@ public class GLRenderer implements GLSurfaceView.Renderer {
         drawBatch(transparent, false);
         GLES20.glDepthMask(true);
 
-        drawViewmodel(now);
+        synchronized (world) {
+            drawViewmodel(now);
+        }
         GLES20.glDisableVertexAttribArray(wPos);
         GLES20.glDisableVertexAttribArray(wNorm);
         GLES20.glDisableVertexAttribArray(wCol);
@@ -174,7 +182,7 @@ public class GLRenderer implements GLSurfaceView.Renderer {
     private void drawBatch(Batch b, boolean unused) {
         if (b.count == 0) return;
         FloatBuffer fb = b.buffer();
-        GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, b.count * FLOATS_PER_VERTEX * 4, fb, GLES20.GL_DYNAMIC_DRAW);
+        GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, b.count * FLOATS_PER_VERTEX * 4, fb, GLES20.GL_STREAM_DRAW);
         int stride = FLOATS_PER_VERTEX * 4;
         GLES20.glVertexAttribPointer(wPos, 3, GLES20.GL_FLOAT, false, stride, 0);
         GLES20.glVertexAttribPointer(wNorm, 3, GLES20.GL_FLOAT, false, stride, 12);
@@ -272,9 +280,9 @@ public class GLRenderer implements GLSurfaceView.Renderer {
             soldier(p, r, g, b, o);
         }
 
-        for (World.Tracer tr : world.tracers) {
-            float a = Math.min(1f, tr.life / 0.11f);
-            tracer(tr.x1, tr.y1, tr.z1, tr.x2, tr.y2, tr.z2, 0.045f, 1f, 0.85f, 0.3f, a, t);
+        for (World.Tracer trc : world.tracers) {
+            float a = Math.min(1f, trc.life / 0.11f);
+            tracer(trc.x1, trc.y1, trc.z1, trc.x2, trc.y2, trc.z2, 0.045f, 1f, 0.85f, 0.3f, a, t);
         }
 
         for (World.Explosion ex : world.explosions) {
@@ -384,7 +392,7 @@ public class GLRenderer implements GLSurfaceView.Renderer {
     }
 
     private static final class Batch {
-        private float[] data = new float[36 * 10 * 4];
+        private float[] data = new float[36 * 10 * 64];
         private FloatBuffer fb;
         int count = 0;
 
@@ -407,12 +415,16 @@ public class GLRenderer implements GLSurfaceView.Renderer {
         }
 
         FloatBuffer buffer() {
-            if (fb == null || fb.capacity() < count * FLOATS_PER_VERTEX) {
-                fb = FloatBuffer.allocate(count * FLOATS_PER_VERTEX + 3600);
+            int needed = count * FLOATS_PER_VERTEX;
+            if (fb == null || fb.capacity() < needed) {
+                fb = ByteBuffer.allocateDirect((needed + 3600) * 4)
+                        .order(ByteOrder.nativeOrder())
+                        .asFloatBuffer();
             }
             fb.clear();
-            fb.put(data, 0, count * FLOATS_PER_VERTEX);
-            fb.flip();
+            fb.put(data, 0, needed);
+            fb.position(0);
+            fb.limit(needed);
             return fb;
         }
     }

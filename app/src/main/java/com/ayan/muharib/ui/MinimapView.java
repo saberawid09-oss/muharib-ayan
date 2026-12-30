@@ -39,30 +39,29 @@ public class MinimapView extends View {
         super.onDraw(c);
         int w = getWidth(), h = getHeight();
         c.drawRect(0, 0, w, h, bg);
-        if (world == null || world.local == null) return;
-        float scale = w / (Config.MAP_HALF * 2f);
-        float cx = w / 2f, cz = h / 2f;
-
-        for (World.Block b : world.blocks) {
-            if (b.dead || b.kind == World.KIND_LEAVES) continue;
-            float x = cx + b.x * scale;
-            float z = cz + b.z * scale;
-            float sw = Math.max(2f, b.sx * scale);
-            float sh = Math.max(2f, b.sz * scale);
-            c.drawRect(x - sw / 2f, z - sh / 2f, x + sw / 2f, z + sh / 2f, block);
+        World ww = world;
+        if (ww == null || ww.local == null) return;
+        synchronized (ww) {
+            float scale = w / (Config.MAP_HALF * 2f);
+            float cx = w / 2f, cz = h / 2f;
+            for (World.Block b : ww.blocks) {
+                if (b.dead || b.kind == World.KIND_LEAVES) continue;
+                float x = cx + b.x * scale;
+                float z = cz + b.z * scale;
+                float sw = Math.max(2f, b.sx * scale);
+                float sh = Math.max(2f, b.sz * scale);
+                c.drawRect(x - sw / 2f, z - sh / 2f, x + sw / 2f, z + sh / 2f, block);
+            }
+            c.drawCircle(cx + ww.zoneCx * scale, cz + ww.zoneCz * scale, ww.zoneRadius * scale, zone);
+            Player p = ww.local;
+            for (Player other : ww.players) {
+                if (other == p || !other.alive) continue;
+                c.drawCircle(cx + other.x * scale, cz + other.z * scale, 3.5f, dot);
+            }
+            float px = cx + p.x * scale, pz = cz + p.z * scale;
+            c.drawCircle(px, pz, 5.5f, me);
+            float ax = (float) Math.cos(p.yaw) * 9f, az = (float) Math.sin(p.yaw) * 9f;
+            c.drawLine(px, pz, px + ax, pz + az, me);
         }
-
-        c.drawCircle(cx + world.zoneCx * scale, cz + world.zoneCz * scale,
-                world.zoneRadius * scale, zone);
-
-        Player p = world.local;
-        for (Player other : world.players) {
-            if (other == p || !other.alive) continue;
-            c.drawCircle(cx + other.x * scale, cz + other.z * scale, 3.5f, dot);
-        }
-        float px = cx + p.x * scale, pz = cz + p.z * scale;
-        c.drawCircle(px, pz, 5.5f, me);
-        float ax = (float) Math.cos(p.yaw) * 9f, az = (float) Math.sin(p.yaw) * 9f;
-        c.drawLine(px, pz, px + ax, pz + az, me);
     }
 }

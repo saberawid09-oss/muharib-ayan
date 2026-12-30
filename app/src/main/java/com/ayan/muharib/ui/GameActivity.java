@@ -63,11 +63,19 @@ public class GameActivity extends android.app.Activity implements NetworkManager
     private final Map<String, Player> peerPlayers = new HashMap<>();
     private int nextRemoteId = 10;
     private float netAccum = 0f, snapAccum = 0f, hudAccum = 0f;
+    private volatile String fatalError = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Thread.setDefaultUncaughtExceptionHandler((th, ex) -> {
+            try {
+                android.util.Log.e("AyanCrash", "uncaught", ex);
+                ui.post(() -> Toast.makeText(getApplicationContext(), "توقف المحارب ايان: " + ex, Toast.LENGTH_LONG).show());
+            } catch (Throwable ignored) {}
+        });
         setContentView(R.layout.activity_game);
+        try {
         getWindow().getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
 
@@ -121,6 +129,11 @@ public class GameActivity extends android.app.Activity implements NetworkManager
         running = true;
         loopThread = new Thread(this::loop, "ayan-loop");
         loopThread.start();
+        } catch (Throwable t) {
+            android.util.Log.e("AyanCrash", "onCreate", t);
+            Toast.makeText(this, "خطأ تشغيل: " + t, Toast.LENGTH_LONG).show();
+            finish();
+        }
     }
 
     private void wireEvents() {
@@ -253,46 +266,63 @@ public class GameActivity extends android.app.Activity implements NetworkManager
     private void loop() {
         long last = System.nanoTime();
         while (running) {
-            long now = System.nanoTime();
-            float dt = Math.min(0.06f, (now - last) / 1e9f);
-            last = now;
-            Player p = world.local;
-            if (p != null && p.alive) {
-                float fwdX = p.forwardX(), fwdZ = p.forwardZ();
-                float rightX = -fwdZ, rightZ = fwdX;
-                float mx = gv.moveX * rightX + gv.moveZ * fwdX;
-                float mz = gv.moveX * rightZ + gv.moveZ * fwdZ;
-                world.movePlayer(p, mx, mz, dt);
-                if (gv.firing) {
-                    float cp = (float) Math.cos(p.pitch);
-                    world.fire(p, p.x, p.eyeY(), p.z,
-                            fwdX * cp, (float) Math.sin(p.pitch), fwdZ * cp, false);
+            try {
+                long now = System.nanoTime();
+                float dt = Math.min(0.06f, (now - last) / 1e9f);
+                last = now;
+                synchronized (world) {
+                    Player p = world.local;
+                    if (p != null && p.alive) {
+                        float fwdX = p.forwardX(), fwdZ = p.forwardZ();
+                        float rightX = -fwdZ, rightZ = fwdX;
+                        float mx = gv.moveX * rightX + gv.moveZ * fwdX;
+                        float mz = gv.moveX * rightZ + gv.moveZ * fwdZ;
+                        world.movePlayer(p, mx, mz, dt);
+                        if (gv.firing) {
+                            float cp = (float) Math.cos(p.pitch);
+                            world.fire(p, p.x, p.eyeY(), p.z,
+                                    fwdX * cp, (float) Math.sin(p.pitch), fwdZ * cp, false);
+                        }
+                    }
+                    world.update(dt, world.authoritative);
                 }
-            }
-            world.update(dt, world.authoritative);
 
-            if (net != null && net.isRunning()) {
-                netAccum += dt;
-                snapAccum += dt;
-                if (netAccum >= 1f / Config.NET_HZ) {
-                    netAccum = 0f;
-                    sendInput();
+                if (net != null && net.isRunning()) {
+                    netAccum += dt;
+                    snapAccum += dt;
+                    if (netAccum >= 1f / Config.NET_HZ) {
+                        netAccum = 0f;
+                        sendInput();
+                    }
+                    if (world.authoritative && snapAccum >= 0.12f) {
+                        snapAccum = 0f;
+                        broadcastSnapshot();
+                    }
                 }
-                if (world.authoritative && snapAccum >= 0.12f) {
-                    snapAccum = 0f;
-                    broadcastSnapshot();
+                hudAccum += dt;
+                if (hudAccum >= 0.12f) {
+                    hudAccum = 0f;
+                    ui.post(this::refreshHud);
                 }
+                if (world.matchOver && !endedShown) {
+                    endedShown = true;
+                    ui.post(() -> showEnd(world.local != null && world.local.alive));
+                }
+                try { Thread.sleep(12); } catch (InterruptedException ignored) {}
+            } catch (Throwable t) {
+                running = false;
+                fatalError = t.toString();
+                ui.post(() -> {
+                    Toast.makeText(GameActivity.this, "خطأ: " + fatalError, Toast.LENGTH_LONG).show();
+                    try {
+                        new AlertDialog.Builder(GameActivity.this)
+                                .setTitle("حدث خطأ")
+                                .setMessage(String.valueOf(fatalError))
+                                .setPositiveButton("عودة", (d, w) -> finish())
+                                .show();
+                    } catch (Throwable ignored) { finish(); }
+                });
             }
-            hudAccum += dt;
-            if (hudAccum >= 0.12f) {
-                hudAccum = 0f;
-                ui.post(this::refreshHud);
-            }
-            if (world.matchOver && !endedShown) {
-                endedShown = true;
-                ui.post(() -> showEnd(world.local != null && world.local.alive));
-            }
-            try { Thread.sleep(12); } catch (InterruptedException ignored) {}
         }
     }
 
