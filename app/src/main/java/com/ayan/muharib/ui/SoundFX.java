@@ -1,82 +1,79 @@
 package com.ayan.muharib.ui;
 
-import android.media.AudioFormat;
-import android.media.AudioManager;
-import android.media.AudioTrack;
+import android.content.Context;
+import android.content.res.AssetFileDescriptor;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import android.media.SoundPool;
 import android.os.Build;
 
-import java.util.Random;
+import java.util.HashMap;
+import java.util.Map;
 
 public class SoundFX {
-    private final AudioTrack track;
-    private final Random rnd = new Random();
-    private final int rate = 22050;
+    private SoundPool pool;
+    private final Map<String, Integer> ids = new HashMap<>();
+    private MediaPlayer ambient;
     private boolean enabled = true;
+    private final Context ctx;
 
-    public SoundFX() {
-        int buf = rate * 2 / 4;
-        track = new AudioTrack(AudioManager.STREAM_MUSIC, rate,
-                AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
-                Math.max(buf, AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)),
-                AudioTrack.MODE_STREAM);
-        track.play();
-    }
-
-    public void setEnabled(boolean on) { enabled = on; }
-
-    public void play(String kind) {
-        if (!enabled) return;
-        switch (kind) {
-            case "shot": noise(0.085f, 0.85f, 0.78f); break;
-            case "explosion": noise(0.45f, 0.95f, 0.90f); break;
-            case "destroy": noise(0.22f, 0.70f, 0.88f); break;
-            case "hit": tone(180f, 0.09f, 0.55f); break;
-            case "pickup": tone(880f, 0.08f, 0.35f); break;
-            case "reload": tone(420f, 0.06f, 0.30f); break;
-            case "heal": tone(660f, 0.16f, 0.35f); break;
-            case "throw": tone(300f, 0.07f, 0.30f); break;
-            case "chime": tone(523f, 0.22f, 0.35f); break;
-            default: break;
-        }
-    }
-
-    private void noise(float dur, float amp, float decay) {
-        int n = (int) (rate * dur);
-        short[] buf = new short[n];
-        float prev = 0f;
-        for (int i = 0; i < n; i++) {
-            float env = (float) Math.pow(1f - (float) i / n, decay * 8f);
-            float white = (rnd.nextFloat() * 2f - 1f);
-            prev = prev * 0.55f + white * 0.45f;
-            float s = (white * 0.65f + prev * 0.45f) * amp * env;
-            buf[i] = (short) (Math.max(-1f, Math.min(1f, s)) * 26000);
-        }
-        write(buf);
-    }
-
-    private void tone(float freq, float dur, float amp) {
-        int n = (int) (rate * dur);
-        short[] buf = new short[n];
-        for (int i = 0; i < n; i++) {
-            float t = (float) i / rate;
-            float env = (float) Math.pow(1f - (float) i / n, 2.2f);
-            float s = (float) Math.sin(2 * Math.PI * freq * t) * amp * env;
-            buf[i] = (short) (s * 22000);
-        }
-        write(buf);
-    }
-
-    private void write(short[] buf) {
+    public SoundFX(Context context) {
+        ctx = context.getApplicationContext();
         try {
-            if (Build.VERSION.SDK_INT >= 24) {
-                track.write(buf, 0, buf.length, AudioTrack.WRITE_NON_BLOCKING);
-            } else {
-                track.write(buf, 0, buf.length);
-            }
+            AudioAttributes attrs = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+            pool = new SoundPool.Builder().setMaxStreams(6).setAudioAttributes(attrs).build();
+        } catch (Throwable t) {
+            pool = new SoundPool(6, android.media.AudioManager.STREAM_MUSIC, 0);
+        }
+        load("shot", "audio/shot.wav");
+        load("explosion", "audio/explosion.wav");
+        load("pickup", "audio/pickup.wav");
+        load("hit", "audio/hit.wav");
+        load("reload", "audio/reload.wav");
+        load("heal", "audio/pickup.wav");
+        load("throw", "audio/click.wav");
+        load("chime", "audio/win.wav");
+        load("destroy", "audio/explosion.wav");
+        try {
+            AssetFileDescriptor afd = ctx.getAssets().openFd("audio/ambient.wav");
+            ambient = new MediaPlayer();
+            ambient.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            afd.close();
+            ambient.setLooping(true);
+            ambient.setVolume(0.25f, 0.25f);
+            ambient.prepare();
+            ambient.start();
         } catch (Throwable ignored) {}
     }
 
+    private void load(String key, String asset) {
+        try {
+            AssetFileDescriptor afd = ctx.getAssets().openFd(asset);
+            ids.put(key, pool.load(afd, 1));
+            afd.close();
+        } catch (Throwable ignored) {}
+    }
+
+    public void setEnabled(boolean on) {
+        enabled = on;
+        if (ambient != null) {
+            try { if (on) ambient.start(); else ambient.pause(); } catch (Throwable ignored) {}
+        }
+    }
+
+    public void play(String kind) {
+        if (!enabled || pool == null) return;
+        Integer id = ids.get(kind);
+        if (id == null) return;
+        try { pool.play(id, 1f, 1f, 1, 0, 1f); } catch (Throwable ignored) {}
+    }
+
     public void release() {
-        try { track.stop(); track.release(); } catch (Throwable ignored) {}
+        try { if (pool != null) pool.release(); } catch (Throwable ignored) {}
+        try { if (ambient != null) { ambient.stop(); ambient.release(); } } catch (Throwable ignored) {}
+        pool = null; ambient = null;
     }
 }

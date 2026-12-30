@@ -100,7 +100,7 @@ public class GameActivity extends android.app.Activity implements NetworkManager
         txtNet = findViewById(R.id.txtNet);
 
         speech = new Speech(this);
-        fx = new SoundFX();
+        fx = new SoundFX(this);
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         if (pm != null) wakeLock = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, "ayan:game");
         if (wakeLock != null) wakeLock.acquire();
@@ -236,14 +236,16 @@ public class GameActivity extends android.app.Activity implements NetworkManager
     }
 
     private void act(String action) {
-        Player p = world.local;
-        if (p == null || !p.alive) return;
-        switch (action) {
-            case "jump": world.jump(p); break;
-            case "reload": world.startReload(p); break;
-            case "heal": world.useMedkit(p); break;
-            case "grenade": world.throwGrenade(p); break;
-            case "switch": world.cycleWeapon(p); break;
+        synchronized (world) {
+            Player p = world.local;
+            if (p == null || !p.alive) return;
+            switch (action) {
+                case "jump": world.jump(p); break;
+                case "reload": world.startReload(p); break;
+                case "heal": world.useMedkit(p); break;
+                case "grenade": world.throwGrenade(p); break;
+                case "switch": world.cycleWeapon(p); break;
+            }
         }
         if (net != null && net.isRunning()) {
             JSONObject o = new JSONObject();
@@ -391,10 +393,14 @@ public class GameActivity extends android.app.Activity implements NetworkManager
 
     @Override
     public void onMessage(JSONObject msg, String fromId) {
-        String t = msg.optString("t");
-        if (t.equals("room") || t.equals("peer")) return;
-        if (world.authoritative) handleHostMessage(msg, fromId);
-        else handleClientMessage(msg);
+        try {
+            String t = msg.optString("t");
+            if (t.equals("room") || t.equals("peer")) return;
+            synchronized (world) {
+                if (world.authoritative) handleHostMessage(msg, fromId);
+                else handleClientMessage(msg);
+            }
+        } catch (Throwable ignored) {}
     }
 
     private void handleHostMessage(JSONObject msg, String fromId) {
