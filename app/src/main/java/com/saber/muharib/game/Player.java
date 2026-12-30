@@ -1,4 +1,4 @@
-package com.ayan.muharib.game;
+package com.saber.muharib.game;
 
 public class Player {
     public int id;

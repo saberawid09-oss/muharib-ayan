@@ -1,4 +1,4 @@
-package com.ayan.muharib.ui;
+package com.saber.muharib.ui;
 
 import android.app.AlertDialog;
 import android.content.Context;
@@ -15,12 +15,12 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import com.ayan.muharib.R;
-import com.ayan.muharib.game.Config;
-import com.ayan.muharib.game.Player;
-import com.ayan.muharib.game.Weapons;
-import com.ayan.muharib.game.World;
-import com.ayan.muharib.net.NetworkManager;
+import com.saber.muharib.R;
+import com.saber.muharib.game.Config;
+import com.saber.muharib.game.Player;
+import com.saber.muharib.game.Weapons;
+import com.saber.muharib.game.World;
+import com.saber.muharib.net.NetworkManager;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -56,9 +56,13 @@ public class GameActivity extends android.app.Activity implements NetworkManager
     private String address = "";
     private int port = Config.NET_PORT;
     private String code = "";
-    private String playerName = "المحارب ايان";
+    private String playerName = "المحارب صابر";
     private float sensitivity = 1f;
     private boolean endedShown = false;
+    private boolean blindMode = true;
+    private float scanCooldown = 0f;
+    private float footCooldown = 0f;
+    private int lastScanId = -1;
 
     private final Map<String, Player> peerPlayers = new HashMap<>();
     private int nextRemoteId = 10;
@@ -70,8 +74,8 @@ public class GameActivity extends android.app.Activity implements NetworkManager
         super.onCreate(savedInstanceState);
         Thread.setDefaultUncaughtExceptionHandler((th, ex) -> {
             try {
-                android.util.Log.e("AyanCrash", "uncaught", ex);
-                ui.post(() -> Toast.makeText(getApplicationContext(), "توقف المحارب ايان: " + ex, Toast.LENGTH_LONG).show());
+                android.util.Log.e("SaberCrash", "uncaught", ex);
+                ui.post(() -> Toast.makeText(getApplicationContext(), "توقف المحارب صابر: " + ex, Toast.LENGTH_LONG).show());
             } catch (Throwable ignored) {}
         });
         setContentView(R.layout.activity_game);
@@ -84,7 +88,7 @@ public class GameActivity extends android.app.Activity implements NetworkManager
         address = in.getStringExtra(EXTRA_ADDRESS) != null ? in.getStringExtra(EXTRA_ADDRESS) : "192.168.43.1";
         port = in.getIntExtra(EXTRA_PORT, Config.NET_PORT);
         code = in.getStringExtra(EXTRA_CODE) != null ? in.getStringExtra(EXTRA_CODE) : "AYAN2026";
-        playerName = in.getStringExtra(EXTRA_NAME) != null ? in.getStringExtra(EXTRA_NAME) : "المحارب ايان";
+        playerName = in.getStringExtra(EXTRA_NAME) != null ? in.getStringExtra(EXTRA_NAME) : "المحارب صابر";
         sensitivity = in.getFloatExtra(EXTRA_SENS, 1f);
 
         gv = findViewById(R.id.gameView);
@@ -100,9 +104,13 @@ public class GameActivity extends android.app.Activity implements NetworkManager
         txtNet = findViewById(R.id.txtNet);
 
         speech = new Speech(this);
+        blindMode = getSharedPreferences("saber", MODE_PRIVATE).getBoolean("blind", true);
+        boolean useSys = getSharedPreferences("saber", MODE_PRIVATE).getBoolean("use_sys_reader", true);
+        speech.setUseSystemReader(useSys);
+        speech.setEnabled(getSharedPreferences("saber", MODE_PRIVATE).getBoolean("voice", true));
         fx = new SoundFX(this);
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-        if (pm != null) wakeLock = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, "ayan:game");
+        if (pm != null) wakeLock = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, "saber:game");
         if (wakeLock != null) wakeLock.acquire();
 
         wireEvents();
@@ -123,14 +131,15 @@ public class GameActivity extends android.app.Activity implements NetworkManager
         findViewById(R.id.btnGrenade).setOnClickListener(v -> act("grenade"));
         findViewById(R.id.btnSwitch).setOnClickListener(v -> act("switch"));
         findViewById(R.id.btnListen).setOnClickListener(v -> announceStatus());
+        findViewById(R.id.btnListen).setOnLongClickListener(v -> { scanSurroundings(true); return true; });
 
         if (mode != MODE_SOLO) startNetwork();
-        else speech.say("بدأت المعركة! أنت المحارب ايان، استعد للمغامرة والتحدي");
+        else speech.say("بدأت المعركة! أنت المحارب صابر، استعد للمغامرة والتحدي");
         running = true;
         loopThread = new Thread(this::loop, "ayan-loop");
         loopThread.start();
         } catch (Throwable t) {
-            android.util.Log.e("AyanCrash", "onCreate", t);
+            android.util.Log.e("SaberCrash", "onCreate", t);
             Toast.makeText(this, "خطأ تشغيل: " + t, Toast.LENGTH_LONG).show();
             finish();
         }
@@ -265,6 +274,112 @@ public class GameActivity extends android.app.Activity implements NetworkManager
         speech.toast(s);
     }
 
+    private String dirName(float angle) {
+        float a = angle;
+        while (a > Math.PI) a -= Math.PI * 2;
+        while (a < -Math.PI) a += Math.PI * 2;
+        float d = (float) Math.toDegrees(a);
+        if (Math.abs(d) < 25) return "أمامك";
+        if (Math.abs(d) > 155) return "خلفك";
+        if (d > 0) return d < 70 ? "أمام يمينك" : "يمينك";
+        return d > -70 ? "أمام يسارك" : "يسارك";
+    }
+
+    private void scanSurroundings(boolean manual) {
+        Player me = world.local;
+        if (me == null) return;
+        Player nearest = null; float best = 9999f;
+        World.Loot nearLoot = null; float bestLoot = 9999f;
+        synchronized (world) {
+            for (Player p : world.players) {
+                if (p == me || !p.alive) continue;
+                float d = (float) Math.hypot(p.x - me.x, p.z - me.z);
+                if (d < best) { best = d; nearest = p; }
+            }
+            for (World.Loot l : world.loot) {
+                if (l.taken) continue;
+                float d = (float) Math.hypot(l.x - me.x, l.z - me.z);
+                if (d < bestLoot) { bestLoot = d; nearLoot = l; }
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        if (nearest != null) {
+            float ang = (float) Math.atan2(nearest.z - me.z, nearest.x - me.x) - me.yaw;
+            sb.append("عدو ").append(dirName(ang)).append(" على ").append((int) best).append(" متر. ");
+            if (manual) speech.vibrate((int) Math.max(40, 200 - best * 3));
+        } else {
+            sb.append("لا يوجد أعداء قريبون. ");
+        }
+        if (nearLoot != null && bestLoot < 40f) {
+            float ang = (float) Math.atan2(nearLoot.z - me.z, nearLoot.x - me.x) - me.yaw;
+            String type = nearLoot.type == World.LOOT_MEDKIT ? "حقيبة إسعاف" : nearLoot.type == World.LOOT_WEAPON ? "سلاح" : nearLoot.type == World.LOOT_AMMO ? "ذخيرة" : "عتاد";
+            sb.append(type).append(" ").append(dirName(ang)).append(" ").append((int) bestLoot).append(" متر. ");
+        }
+        float dz = (float) Math.hypot(me.x - world.zoneCx, me.z - world.zoneCz);
+        if (dz > world.zoneRadius - 20f) sb.append("تحذير، اقترب من حدود المنطقة الآمنة. ");
+        String msg = sb.toString();
+        speech.say(msg);
+        if (manual) speech.toast(msg);
+    }
+
+    private void handleBlindAssist(float dt) {
+        if (!blindMode) return;
+        Player me = world.local;
+        if (me == null || !me.alive) return;
+        scanCooldown -= dt;
+        footCooldown -= dt;
+        // footsteps
+        if (Math.abs(gv.moveX) + Math.abs(gv.moveZ) > 0.2f && footCooldown <= 0f) {
+            footCooldown = 0.42f;
+            fx.play("footstep");
+        }
+        // periodic radar scan
+        if (scanCooldown <= 0f) {
+            scanCooldown = 6.5f;
+            Player nearest = null; float best = 9999f;
+            synchronized (world) {
+                for (Player p : world.players) {
+                    if (p == me || !p.alive) continue;
+                    float d = (float) Math.hypot(p.x - me.x, p.z - me.z);
+                    if (d < best) { best = d; nearest = p; }
+                }
+            }
+            if (nearest != null && best < 45f) {
+                float ang = (float) Math.atan2(nearest.z - me.z, nearest.x - me.x) - me.yaw;
+                speech.say("عدو " + dirName(ang) + "، " + (int) best + " متر");
+                if (best < 15f) { fx.play("enemy_near"); speech.vibrate(120); }
+                else fx.play("radar");
+            }
+            float dz = (float) Math.hypot(me.x - world.zoneCx, me.z - world.zoneCz);
+            if (dz > world.zoneRadius - 15f) {
+                fx.play("warning");
+                speech.say("تحذير، أنت قرب حدود المنطقة الآمنة، اتجه للداخل");
+                speech.vibrate(180);
+            }
+        }
+        // aim assist: gently nudge toward nearest visible enemy when firing in blind mode
+        if (gv.firing) {
+            Player target = null; float best = 60f;
+            synchronized (world) {
+                for (Player p : world.players) {
+                    if (p == me || !p.alive) continue;
+                    float d = (float) Math.hypot(p.x - me.x, p.z - me.z);
+                    if (d < best) { best = d; target = p; }
+                }
+            }
+            if (target != null) {
+                float desired = (float) Math.atan2(target.z - me.z, target.x - me.x);
+                float diff = desired - me.yaw;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                me.yaw += diff * Math.min(1f, dt * 2.2f);
+                float dy = (target.y + 1.2f) - me.eyeY();
+                float desiredPitch = (float) Math.atan2(dy, Math.max(1f, best));
+                me.pitch += (desiredPitch - me.pitch) * Math.min(1f, dt * 2.0f);
+            }
+        }
+    }
+
     private void loop() {
         long last = System.nanoTime();
         while (running) {
@@ -306,6 +421,7 @@ public class GameActivity extends android.app.Activity implements NetworkManager
                     hudAccum = 0f;
                     ui.post(this::refreshHud);
                 }
+                handleBlindAssist(dt);
                 if (world.matchOver && !endedShown) {
                     endedShown = true;
                     ui.post(() -> showEnd(world.local != null && world.local.alive));
@@ -591,7 +707,7 @@ public class GameActivity extends android.app.Activity implements NetworkManager
     private void showEnd(boolean won) {
         if (isFinishing()) return;
         Player p = world.local;
-        String title = won ? "الفوز! أنت المحارب ايان" : "انتهت المعركة";
+        String title = won ? "الفوز! أنت المحارب صابر" : "انتهت المعركة";
         String msg = "الإقصاءات: " + (p == null ? 0 : p.kills)
                 + "\nالضرر: " + (int) (p == null ? 0 : p.damageDealt)
                 + "\nزمن البقاء: " + (int) world.elapsed + " ثانية"

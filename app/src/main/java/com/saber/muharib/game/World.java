@@ -1,4 +1,4 @@
-package com.ayan.muharib.game;
+package com.saber.muharib.game;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -120,7 +120,7 @@ public class World {
         Random rnd = new Random(seed);
         buildIsland(rnd);
 
-        local = new Player(nextPlayerId++, localName == null ? "المحارب ايان" : localName);
+        local = new Player(nextPlayerId++, localName == null ? "المحارب صابر" : localName);
         spawnPlayer(local, rnd);
         players.add(local);
 

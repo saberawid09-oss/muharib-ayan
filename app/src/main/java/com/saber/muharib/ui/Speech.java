@@ -1,12 +1,13 @@
-package com.ayan.muharib.ui;
+package com.saber.muharib.ui;
 
 import android.content.Context;
-import android.media.AudioManager;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.speech.tts.TextToSpeech;
-import android.speech.tts.UtteranceProgressListener;
+import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityManager;
 import android.widget.Toast;
 
 import java.util.Locale;
@@ -16,13 +17,21 @@ public class Speech implements TextToSpeech.OnInitListener {
     private final Context ctx;
     private boolean ready = false;
     private boolean enabled = true;
+    private boolean useSystemReader = true;
     private String pending = null;
     private final Vibrator vibrator;
+    private final AccessibilityManager am;
 
     public Speech(Context ctx) {
         this.ctx = ctx.getApplicationContext();
         this.tts = new TextToSpeech(this.ctx, this);
         this.vibrator = (Vibrator) this.ctx.getSystemService(Context.VIBRATOR_SERVICE);
+        this.am = (AccessibilityManager) this.ctx.getSystemService(Context.ACCESSIBILITY_SERVICE);
+    }
+
+    public void setUseSystemReader(boolean on) { useSystemReader = on; }
+    public boolean isScreenReaderActive() {
+        return am != null && am.isEnabled() && am.isTouchExplorationEnabled();
     }
 
     @Override
@@ -33,11 +42,6 @@ public class Speech implements TextToSpeech.OnInitListener {
                 tts.setLanguage(Locale.getDefault());
             }
             tts.setSpeechRate(0.98f);
-            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                @Override public void onStart(String u) {}
-                @Override public void onDone(String u) {}
-                @Override public void onError(String u) {}
-            });
             ready = true;
             if (pending != null) {
                 String p = pending;
@@ -55,13 +59,28 @@ public class Speech implements TextToSpeech.OnInitListener {
     public void say(String text) {
         if (text == null || text.isEmpty()) return;
         if (!enabled) return;
-        if (!ready) {
-            pending = text;
-            return;
-        }
+        // Prefer system screen reader (TalkBack/Jieshuo etc.) when active
+        if (useSystemReader && announceByAccessibility(text)) return;
+        if (!ready) { pending = text; return; }
         if (tts != null) {
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "ayan_" + System.currentTimeMillis());
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "saber_" + System.currentTimeMillis());
         }
+    }
+
+    private boolean announceByAccessibility(String text) {
+        try {
+            if (am == null || !am.isEnabled()) return false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+                AccessibilityEvent e = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_ANNOUNCEMENT);
+                e.getText().add(text);
+                e.setClassName(Speech.class.getName());
+                e.setPackageName(ctx.getPackageName());
+                e.setEnabled(true);
+                am.sendAccessibilityEvent(e);
+                return true;
+            }
+        } catch (Throwable ignored) {}
+        return false;
     }
 
     public void toast(String text) {

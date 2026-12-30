@@ -5,12 +5,12 @@
     android:layout_height="match_parent"
     android:background="#000000">
 
-    <com.ayan.muharib.ui.GameView
+    <com.saber.muharib.ui.GameView
         android:id="@+id/gameView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <com.ayan.muharib.ui.MinimapView
+    <com.saber.muharib.ui.MinimapView
         android:id="@+id/minimap"
         android:layout_width="120dp"
         android:layout_height="120dp"

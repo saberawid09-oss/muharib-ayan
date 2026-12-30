@@ -19,7 +19,7 @@
             android:layout_height="108dp"
             android:layout_marginTop="18dp"
             android:src="@drawable/ic_launcher"
-            android:contentDescription="شعار لعبة المحارب ايان" />
+            android:contentDescription="شعار لعبة المحارب صابر" />
 
         <TextView
             android:id="@+id/title"
@@ -30,7 +30,7 @@
             android:textColor="@color/gold"
             android:textSize="32sp"
             android:textStyle="bold"
-            android:contentDescription="المحارب ايان" />
+            android:contentDescription="المحارب صابر" />
 
         <TextView
             android:id="@+id/subtitle"

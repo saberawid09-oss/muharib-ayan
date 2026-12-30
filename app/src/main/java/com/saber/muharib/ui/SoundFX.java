@@ -1,4 +1,4 @@
-package com.ayan.muharib.ui;
+package com.saber.muharib.ui;
 
 import android.content.Context;
 import android.content.res.AssetFileDescriptor;
@@ -37,6 +37,14 @@ public class SoundFX {
         load("throw", "audio/click.wav");
         load("chime", "audio/win.wav");
         load("destroy", "audio/explosion.wav");
+        load("footstep", "audio/footstep.wav");
+        load("radar", "audio/radar.wav");
+        load("warning", "audio/warning.wav");
+        load("enemy_near", "audio/enemy_near.wav");
+        load("loot", "audio/loot.wav");
+        load("victory", "audio/victory.wav");
+        load("defeat", "audio/defeat.wav");
+        load("heartbeat", "audio/heartbeat.wav");
         try {
             AssetFileDescriptor afd = ctx.getAssets().openFd("audio/ambient.wav");
             ambient = new MediaPlayer();

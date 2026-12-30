@@ -1,4 +1,4 @@
-package com.ayan.muharib.ui;
+package com.saber.muharib.ui;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -8,7 +8,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-import com.ayan.muharib.R;
+import com.saber.muharib.R;
 
 public class DeveloperInfoActivity extends Activity {
     private Speech speech;

@@ -1,4 +1,4 @@
-package com.ayan.muharib.ui;
+package com.saber.muharib.ui;
 
 import android.content.Context;
 import android.graphics.Canvas;
@@ -7,9 +7,9 @@ import android.graphics.Paint;
 import android.util.AttributeSet;
 import android.view.View;
 
-import com.ayan.muharib.game.Config;
-import com.ayan.muharib.game.Player;
-import com.ayan.muharib.game.World;
+import com.saber.muharib.game.Config;
+import com.saber.muharib.game.Player;
+import com.saber.muharib.game.World;
 
 public class MinimapView extends View {
     private World world;

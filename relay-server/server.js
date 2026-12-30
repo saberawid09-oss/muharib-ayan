@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// خادم ترحيل بسيط للعب «المحارب ايان» عبر الإنترنت (TCP JSON لكل سطر)
+// خادم ترحيل بسيط للعب «المحارب صابر» عبر الإنترنت (TCP JSON لكل سطر)
 // التشغيل: node server.js [PORT]
 'use strict';
 const net = require('net');
@@ -82,5 +82,5 @@ const server = net.createServer((sock) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Muharib Ayan relay listening on 0.0.0.0:${PORT}`);
+  console.log(`Muharib Saber relay listening on 0.0.0.0:${PORT}`);
 });

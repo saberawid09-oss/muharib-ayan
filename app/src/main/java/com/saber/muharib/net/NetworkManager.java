@@ -1,4 +1,4 @@
-package com.ayan.muharib.net;
+package com.saber.muharib.net;
 
 import android.content.Context;
 import android.net.wifi.WifiManager;
@@ -33,7 +33,7 @@ public class NetworkManager {
         void onLog(String text);
     }
 
-    private static final String TAG = "AyanNet";
+    private static final String TAG = "SaberNet";
     private final Listener listener;
     private final Context ctx;
     private volatile boolean running = false;
@@ -112,14 +112,14 @@ public class NetworkManager {
                         p.reader = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
                         peers.add(p);
                         listener.onLog("انضم لاعب: " + p.id);
-                        Thread rt = new Thread(() -> readLoop(p), "ayan-read-" + p.id);
+                        Thread rt = new Thread(() -> readLoop(p), "saber-read-" + p.id);
                         rt.setDaemon(true);
                         rt.start();
                     } catch (IOException e) {
                         if (running) listener.onLog("خطأ قبول اتصال: " + e.getMessage());
                     }
                 }
-            }, "ayan-accept");
+            }, "saber-accept");
             acceptThread.setDaemon(true);
             acceptThread.start();
             listener.onConnected(true, selfId);
@@ -148,7 +148,7 @@ public class NetworkManager {
                 p.writer.flush();
             }
             startWriter(p);
-            readerThread = new Thread(() -> readLoop(p), "ayan-client-read");
+            readerThread = new Thread(() -> readLoop(p), "saber-client-read");
             readerThread.setDaemon(true);
             readerThread.start();
             listener.onConnected(false, "client");
@@ -177,7 +177,7 @@ public class NetworkManager {
             p.writer.write("{\"t\":\"room\",\"action\":\"create\",\"code\":\"" + code.replace("\"", "") + "\"}\n");
             p.writer.flush();
             startWriter(p);
-            readerThread = new Thread(() -> readLoop(p), "ayan-relay-read");
+            readerThread = new Thread(() -> readLoop(p), "saber-relay-read");
             readerThread.setDaemon(true);
             readerThread.start();
             listener.onConnected(true, selfId);
@@ -207,7 +207,7 @@ public class NetworkManager {
                     }
                 }
             }
-        }, "ayan-writer");
+        }, "saber-writer");
         writerThread.setDaemon(true);
         writerThread.start();
     }

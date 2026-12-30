@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">المحارب ايان</string>
+    <string name="app_name">المحارب صابر</string>
     <string name="intro">استعد للمغامرة والتحدي، تم تطوير اللعبة بواصطة المبرمج صابر الزبيري</string>
     <string name="play_solo">لعب فردي (ضد الروبوتات)</string>
     <string name="host_room">إنشاء غرفة (نقطة الاتصال)</string>

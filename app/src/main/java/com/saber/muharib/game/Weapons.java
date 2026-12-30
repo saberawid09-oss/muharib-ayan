@@ -1,4 +1,4 @@
-package com.ayan.muharib.game;
+package com.saber.muharib.game;
 
 public final class Weapons {
     public static final int RIFLE = 0;

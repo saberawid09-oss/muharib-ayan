@@ -1,13 +1,13 @@
-package com.ayan.muharib.ui;
+package com.saber.muharib.ui;
 
 import android.content.Context;
 import android.opengl.GLSurfaceView;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 
-import com.ayan.muharib.engine.GLRenderer;
-import com.ayan.muharib.game.Player;
-import com.ayan.muharib.game.World;
+import com.saber.muharib.engine.GLRenderer;
+import com.saber.muharib.game.Player;
+import com.saber.muharib.game.World;
 
 public class GameView extends GLSurfaceView {
     public GLRenderer renderer;

@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.ayan.muharib'
+    namespace 'com.saber.muharib'
     compileSdk 34
 
     defaultConfig {
-        applicationId 'com.ayan.muharib'
+        applicationId 'com.saber.muharib'
         minSdk 24
         targetSdk 34
         versionCode 1

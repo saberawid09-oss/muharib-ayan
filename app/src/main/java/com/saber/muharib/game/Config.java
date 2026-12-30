@@ -1,4 +1,4 @@
-package com.ayan.muharib.game;
+package com.saber.muharib.game;
 
 public final class Config {
     public static final float MAP_HALF = 80f;

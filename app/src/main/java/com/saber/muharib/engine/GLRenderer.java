@@ -1,13 +1,13 @@
-package com.ayan.muharib.engine;
+package com.saber.muharib.engine;
 
 import android.content.Context;
 import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 
-import com.ayan.muharib.game.Config;
-import com.ayan.muharib.game.Player;
-import com.ayan.muharib.game.Weapons;
-import com.ayan.muharib.game.World;
+import com.saber.muharib.game.Config;
+import com.saber.muharib.game.Player;
+import com.saber.muharib.game.Weapons;
+import com.saber.muharib.game.World;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;

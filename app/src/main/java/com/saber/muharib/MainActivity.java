@@ -1,4 +1,4 @@
-package com.ayan.muharib;
+package com.saber.muharib;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -12,13 +12,13 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.ayan.muharib.R;
+import com.saber.muharib.R;
 
-import com.ayan.muharib.game.Config;
-import com.ayan.muharib.net.NetworkManager;
-import com.ayan.muharib.ui.DeveloperInfoActivity;
-import com.ayan.muharib.ui.GameActivity;
-import com.ayan.muharib.ui.Speech;
+import com.saber.muharib.game.Config;
+import com.saber.muharib.net.NetworkManager;
+import com.saber.muharib.ui.DeveloperInfoActivity;
+import com.saber.muharib.ui.GameActivity;
+import com.saber.muharib.ui.Speech;
 
 public class MainActivity extends Activity {
     private Speech speech;
@@ -26,17 +26,17 @@ public class MainActivity extends Activity {
     private boolean voiceOn = true;
     private boolean sfxOn = true;
     private float sensitivity = 1f;
-    private String playerName = "المحارب ايان";
+    private String playerName = "المحارب صابر";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        prefs = getSharedPreferences("ayan", MODE_PRIVATE);
+        prefs = getSharedPreferences("saber", MODE_PRIVATE);
         voiceOn = prefs.getBoolean("voice", true);
         sfxOn = prefs.getBoolean("sfx", true);
         sensitivity = prefs.getFloat("sens", 1f);
-        playerName = prefs.getString("name", "المحارب ايان");
+        playerName = prefs.getString("name", "المحارب صابر");
 
         speech = new Speech(this);
         speech.setEnabled(voiceOn);
@@ -157,35 +157,40 @@ public class MainActivity extends Activity {
 
         final boolean[] v = {voiceOn};
         final boolean[] s = {sfxOn};
+        final boolean[] blind = {prefs.getBoolean("blind", true)};
+        final boolean[] sysReader = {prefs.getBoolean("use_sys_reader", true)};
+
         Button bVoice = new Button(this);
         bVoice.setText(voiceOn ? "التعليق الصوتي: مُفعّل" : "التعليق الصوتي: مُعطّل");
-        bVoice.setOnClickListener(x -> {
-            v[0] = !v[0];
-            bVoice.setText(v[0] ? "التعليق الصوتي: مُفعّل" : "التعليق الصوتي: مُعطّل");
-            speech.setEnabled(v[0]);
-            if (v[0]) speech.say("تم تفعيل التعليق الصوتي");
-        });
+        bVoice.setOnClickListener(x -> { v[0]=!v[0]; bVoice.setText(v[0]?"التعليق الصوتي: مُفعّل":"التعليق الصوتي: مُعطّل"); speech.setEnabled(v[0]); if(v[0]) speech.say("تم تفعيل التعليق الصوتي"); });
         box.addView(bVoice);
 
         Button bSfx = new Button(this);
         bSfx.setText(sfxOn ? "المؤثرات الصوتية: مُفعّلة" : "المؤثرات الصوتية: مُعطّلة");
-        bSfx.setOnClickListener(x -> {
-            s[0] = !s[0];
-            bSfx.setText(s[0] ? "المؤثرات الصوتية: مُفعّلة" : "المؤثرات الصوتية: مُعطّلة");
-        });
+        bSfx.setOnClickListener(x -> { s[0]=!s[0]; bSfx.setText(s[0]?"المؤثرات الصوتية: مُفعّلة":"المؤثرات الصوتية: مُعطّلة"); });
         box.addView(bSfx);
+
+        Button bBlind = new Button(this);
+        bBlind.setText(blind[0] ? "وضع المكفوفين (رادار/مساعدة تصويب): مُفعّل" : "وضع المكفوفين: مُعطّل");
+        bBlind.setOnClickListener(x -> { blind[0]=!blind[0]; bBlind.setText(blind[0]?"وضع المكفوفين (رادار/مساعدة تصويب): مُفعّل":"وضع المكفوفين: مُعطّل"); speech.say(blind[0]?"تم تفعيل وضع المكفوفين":"تم تعطيل وضع المكفوفين"); });
+        box.addView(bBlind);
+
+        Button bSys = new Button(this);
+        bSys.setText(sysReader[0] ? "استخدام قارئ الشاشة الخاص بالجهاز: مُفعّل" : "استخدام قارئ الشاشة الخاص بالجهاز: مُعطّل (قارئ اللعبة)");
+        bSys.setOnClickListener(x -> { sysReader[0]=!sysReader[0]; bSys.setText(sysReader[0]?"استخدام قارئ الشاشة الخاص بالجهاز: مُفعّل":"استخدام قارئ الشاشة الخاص بالجهاز: مُعطّل (قارئ اللعبة)"); speech.setUseSystemReader(sysReader[0]); speech.say(sysReader[0]?"سيتم استخدام قارئ الشاشة الخاص بالجهاز عند توفره":"سيتم استخدام قارئ اللعبة الداخلي"); });
+        box.addView(bSys);
 
         new AlertDialog.Builder(this)
                 .setTitle("الإعدادات")
                 .setView(box)
                 .setPositiveButton("حفظ", (d, w) -> {
-                    voiceOn = v[0];
-                    sfxOn = s[0];
+                    voiceOn = v[0]; sfxOn = s[0];
                     try { sensitivity = Math.max(0.4f, Math.min(2.5f, Float.parseFloat(sens.getText().toString().trim()))); }
                     catch (Exception e) { sensitivity = 1f; }
                     playerName = name.getText().toString().trim();
-                    if (playerName.isEmpty()) playerName = "المحارب ايان";
+                    if (playerName.isEmpty()) playerName = "المحارب صابر";
                     prefs.edit().putBoolean("voice", voiceOn).putBoolean("sfx", sfxOn)
+                            .putBoolean("blind", blind[0]).putBoolean("use_sys_reader", sysReader[0])
                             .putFloat("sens", sensitivity).putString("name", playerName).apply();
                     speech.say("تم حفظ الإعدادات");
                 })
